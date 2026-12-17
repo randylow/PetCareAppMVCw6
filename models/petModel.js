@@ -10,7 +10,21 @@ function getPetsByOwner(ownerId, callback) {
   connection.query(sql, [ownerId], callback);
 }
 
+function deletePet(petId, ownerId, callback) {
+  if (typeof ownerId === 'function') {
+    callback = ownerId;
+    ownerId = null;
+  }
+
+  const sql = ownerId
+    ? 'DELETE FROM pets WHERE id = ? AND owner_id = ?'
+    : 'DELETE FROM pets WHERE id = ?';
+  const params = ownerId ? [petId, ownerId] : [petId];
+  connection.query(sql, params, callback);
+}
+
 module.exports = {
   createPet,
-  getPetsByOwner
+  getPetsByOwner,
+  deletePet
 };

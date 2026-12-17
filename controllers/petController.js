@@ -27,4 +27,20 @@ function createPet(req, res) {
   });
 }
 
-module.exports = { newPetForm, createPet };
+function deletePet(req, res) {
+  const petId = req.params.id;
+  const ownerId = req.session.user.id;
+
+  petModel.deletePet(petId, ownerId, (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.send('Error deleting pet.');
+    }
+    if (!result || result.affectedRows === 0) {
+      return res.status(403).send('You can only delete your own pets.');
+    }
+    res.redirect('/journals');
+  });
+}
+
+module.exports = { newPetForm, createPet, deletePet };
