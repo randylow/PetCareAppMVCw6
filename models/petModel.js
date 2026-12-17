@@ -10,6 +10,16 @@ function getPetsByOwner(ownerId, callback) {
   connection.query(sql, [ownerId], callback);
 }
 
+function getPetByIdAndOwner(petId, ownerId, callback) {
+  const sql = 'SELECT * FROM pets WHERE id = ? AND owner_id = ?';
+  connection.query(sql, [petId, ownerId], callback);
+}
+
+function updatePetNameAndAge(petId, ownerId, name, age, callback) {
+  const sql = 'UPDATE pets SET name = ?, age = ? WHERE id = ? AND owner_id = ?';
+  connection.query(sql, [name, age, petId, ownerId], callback);
+}
+
 function deletePet(petId, ownerId, callback) {
   if (typeof ownerId === 'function') {
     callback = ownerId;
@@ -26,5 +36,7 @@ function deletePet(petId, ownerId, callback) {
 module.exports = {
   createPet,
   getPetsByOwner,
+  getPetByIdAndOwner,
+  updatePetNameAndAge,
   deletePet
 };
