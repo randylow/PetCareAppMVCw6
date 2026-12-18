@@ -12,7 +12,7 @@
   <!-- Main Content -->
   <div class="container mt-5">
     <h2 class="mb-4 text-center">Create an Account</h2>
-    <form action="/signup" method="POST" enctype="multipart/form-data">
+    <form action="/signup" method="POST">
       <div class="mb-3">
         <label class="form-label">Username:</label>
         <input type="text" class="form-control" name="username" required>
@@ -35,34 +35,6 @@
           <option value="user">User</option>
           <option value="admin">Admin</option>
         </select>
-      </div>
-
-      <hr class="my-4">
-      <h5>Pet Information</h5>
-
-      <div class="mb-3">
-        <label class="form-label">Pet Name:</label>
-        <input type="text" class="form-control" name="pet_name" required>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Species:</label>
-        <input type="text" class="form-control" name="species" required>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Breed:</label>
-        <input type="text" class="form-control" name="breed" required>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Age:</label>
-        <input type="number" class="form-control" name="age" min="0" required>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Upload Pet Image:</label>
-        <input type="file" class="form-control" name="pet_image" accept="image/*">
       </div>
 
       <button type="submit" class="btn btn-primary w-100">Sign Up</button>

@@ -1,5 +1,4 @@
 const userModel = require('../models/userModel');
-const petModel = require('../models/petModel');
 const { sha256Hash } = require('../helpers/hash');
 
 // Sign Up Page
@@ -9,13 +8,7 @@ function signupForm(req, res) {
 
 // Handle Sign Up Submission
 function signup(req, res) {
-  const { username, password, name, role, pet_name, species, breed, age } = req.body;
-  let petImage;
-  if (req.file) {
-    petImage = req.file.filename; // Save only the filename
-  } else {
-    petImage = null;
-  }
+  const { username, password, name, role } = req.body;
 
   const hashedPassword = sha256Hash(password);
   userModel.createUser(username, hashedPassword, name, role, (err, result) => {
@@ -25,18 +18,8 @@ function signup(req, res) {
       return res.redirect('/signup');
     }
 
-    const userId = result.insertId;
-    console.log(userId);
-    console.log(petImage);
-    petModel.createPet(userId, pet_name, species, breed, age, petImage, (err2) => {
-      if (err2) {
-        console.error('Error creating pet:', err2);
-        req.flash('error', 'Sign up failed while saving pet. Please try again.');
-        return res.redirect('/signup');
-      }
-
-      res.redirect('/login');
-    });
+    req.flash('success', 'Account created successfully. You can add a pet after logging in.');
+    res.redirect('/login');
   });
 }
 

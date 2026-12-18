@@ -50,6 +50,9 @@ function newJournalForm(req, res) {
 
   petModel.getPetsByOwner(userId, (err, pets) => {
     if (err) return res.send('Error loading pets');
+    if (!pets || pets.length === 0) {
+      return res.redirect('/pets/new');
+    }
 
     res.render('newJournal', { pets, session: req.session, selectedPetId });
   });
