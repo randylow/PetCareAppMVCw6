@@ -38,6 +38,15 @@ node app.js
 
 Then open <http://localhost:3000>.
 
+### Existing databases
+
+If you already created the database before pet pictures and favourite treats
+were added, run this once in MySQL:
+
+```sql
+ALTER TABLE pets ADD COLUMN favorite_treat VARCHAR(120) NULL;
+```
+
 ### Sample logins (from `db.sql`)
 
 | Username | Password   | Role  |

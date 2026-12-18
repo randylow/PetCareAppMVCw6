@@ -1,8 +1,8 @@
 const connection = require('../config/db');
 
-function createPet(ownerId, name, species, breed, age, image, callback) {
-  const sql = 'INSERT INTO pets (owner_id, name, species, breed, age, image) VALUES (?, ?, ?, ?, ?, ?)';
-  connection.query(sql, [ownerId, name, species, breed, age, image], callback);
+function createPet(ownerId, name, species, breed, age, image, favoriteTreat, callback) {
+  const sql = 'INSERT INTO pets (owner_id, name, species, breed, age, image, favorite_treat) VALUES (?, ?, ?, ?, ?, ?, ?)';
+  connection.query(sql, [ownerId, name, species, breed, age, image, favoriteTreat], callback);
 }
 
 function getPetsByOwner(ownerId, callback) {
@@ -15,9 +15,9 @@ function getPetByIdAndOwner(petId, ownerId, callback) {
   connection.query(sql, [petId, ownerId], callback);
 }
 
-function updatePetNameAndAge(petId, ownerId, name, age, callback) {
-  const sql = 'UPDATE pets SET name = ?, age = ? WHERE id = ? AND owner_id = ?';
-  connection.query(sql, [name, age, petId, ownerId], callback);
+function updatePet(petId, ownerId, name, age, favoriteTreat, image, callback) {
+  const sql = 'UPDATE pets SET name = ?, age = ?, favorite_treat = ?, image = COALESCE(?, image) WHERE id = ? AND owner_id = ?';
+  connection.query(sql, [name, age, favoriteTreat, image, petId, ownerId], callback);
 }
 
 function deletePet(petId, ownerId, callback) {
@@ -37,6 +37,6 @@ module.exports = {
   createPet,
   getPetsByOwner,
   getPetByIdAndOwner,
-  updatePetNameAndAge,
+  updatePet,
   deletePet
 };

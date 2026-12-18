@@ -10,7 +10,7 @@
 
   <div class="container mt-5">
     <h2 class="mb-4">Edit Pet</h2>
-    <form action="/pets/edit/<%= pet.id %>" method="POST">
+    <form action="/pets/edit/<%= pet.id %>" method="POST" enctype="multipart/form-data">
       <div class="mb-3">
         <label class="form-label">Pet Name:</label>
         <input type="text" class="form-control" name="pet_name" value="<%= pet.name %>" required>
@@ -19,6 +19,22 @@
       <div class="mb-3">
         <label class="form-label">Age:</label>
         <input type="number" class="form-control" name="age" value="<%= pet.age %>" min="0" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="favorite_treat">Favourite treat:</label>
+        <input type="text" class="form-control" id="favorite_treat" name="favorite_treat" value="<%= pet.favorite_treat || '' %>" maxlength="120">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="pet_image">Pet picture:</label>
+        <% if (pet.image) { %>
+          <div class="mb-2">
+            <img src="/images/<%= pet.image %>" alt="Current picture of <%= pet.name %>" class="img-thumbnail" style="width: 160px; height: 160px; object-fit: cover;">
+          </div>
+        <% } %>
+        <input type="file" class="form-control" id="pet_image" name="pet_image" accept="image/*">
+        <div class="form-text">Choose a new picture to replace the current one. Leave blank to keep it.</div>
       </div>
 
       <button type="submit" class="btn btn-warning">Save Changes</button>

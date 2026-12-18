@@ -23,12 +23,17 @@
           <div class="card-body">
             <div class="row">
               <div class="col-md-3 text-center">
-                <img src="/images/<%= pet.image %>" class="img-thumbnail" style="width: 200px; height: 200px; object-fit: cover;">
+                <% if (pet.image) { %>
+                  <img src="/images/<%= pet.image %>" alt="Picture of <%= pet.name %>" class="img-thumbnail" style="width: 200px; height: 200px; object-fit: cover;">
+                <% } %>
               </div>
               <div class="col-md-9">
                 <p><strong>Species:</strong> <%= pet.species %></p>
                 <p><strong>Breed:</strong> <%= pet.breed %></p>
                 <p><strong>Age:</strong> <%= pet.age %> years</p>
+                <% if (pet.favorite_treat) { %>
+                  <p><strong>Favourite treat:</strong> <%= pet.favorite_treat %></p>
+                <% } %>
 
                 <% const petJournals = journals.filter(j => j.pet_id === pet.id); %>
                 <% if (petJournals.length === 0) { %>

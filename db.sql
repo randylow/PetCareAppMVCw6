@@ -30,6 +30,7 @@ CREATE TABLE pets (
   breed VARCHAR(80) NOT NULL,
   age TINYINT UNSIGNED NOT NULL,
   image VARCHAR(255) NULL,
+  favorite_treat VARCHAR(120) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_pets_owner_id (owner_id),
   CONSTRAINT fk_pets_owner

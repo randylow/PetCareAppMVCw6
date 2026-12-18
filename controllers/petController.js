@@ -8,17 +8,11 @@ function newPetForm(req, res) {
 // Handle Add Pet Submission
 function createPet(req, res) {
   const { pet_name, species, breed, age } = req.body;
-  let petImage;
-
-  if (req.file) {
-    petImage = req.file.filename; // use uploaded filename
-  } else {
-    petImage = null;
-  }
-
+  const favoriteTreat = String(req.body.favorite_treat || '').trim() || null;
+  const petImage = req.file ? req.file.filename : null;
   const ownerId = req.session.user.id;
 
-  petModel.createPet(ownerId, pet_name, species, breed, age, petImage, (err) => {
+  petModel.createPet(ownerId, pet_name, species, breed, age, petImage, favoriteTreat, (err) => {
     if (err) {
       console.error(err);
       return res.send('Failed to add pet.');
@@ -48,9 +42,11 @@ function updatePet(req, res) {
   const ownerId = req.session.user.id;
   const petName = String(req.body.pet_name || '').trim();
   const age = Number(req.body.age);
+  const favoriteTreat = String(req.body.favorite_treat || '').trim() || null;
+  const petImage = req.file ? req.file.filename : null;
 
-  if (!petName || !Number.isInteger(age) || age < 0) {
-    return res.status(400).send('Pet name and a valid age are required.');
+  if (!petName || !Number.isInteger(age) || age < 0 || (favoriteTreat && favoriteTreat.length > 120)) {
+    return res.status(400).send('Pet name, a valid age, and a favourite treat no longer than 120 characters are required.');
   }
 
   petModel.getPetByIdAndOwner(petId, ownerId, (ownerErr, pets) => {
@@ -62,7 +58,7 @@ function updatePet(req, res) {
       return res.status(403).send('You can only edit your own pets.');
     }
 
-    petModel.updatePetNameAndAge(petId, ownerId, petName, age, (err) => {
+    petModel.updatePet(petId, ownerId, petName, age, favoriteTreat, petImage, (err) => {
       if (err) {
         console.error(err);
         return res.send('Error updating pet.');

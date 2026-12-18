@@ -55,15 +55,20 @@
             <strong>Pet Info</strong>
         </div>
         <div class="card-body d-flex flex-column align-items-center">
-            <img src="/images/<%= pet.image %>" 
-                class="img-thumbnail mb-3" 
-                alt="<%= pet.image %>" 
-                style="width: 200px; height: 200px; object-fit: cover;">
+            <% if (pet.image) { %>
+              <img src="/images/<%= pet.image %>"
+                  class="img-thumbnail mb-3"
+                  alt="Picture of <%= pet.name %>"
+                  style="width: 200px; height: 200px; object-fit: cover;">
+            <% } %>
 
             <p><strong>Name:</strong> <%= pet.name %></p>
             <p><strong>Type:</strong> <%= pet.species %></p>
             <p><strong>Breed:</strong> <%= pet.breed %></p>
             <p><strong>Age:</strong> <%= pet.age %> years</p>
+            <% if (pet.favorite_treat) { %>
+              <p><strong>Favourite treat:</strong> <%= pet.favorite_treat %></p>
+            <% } %>
             <div class="d-flex gap-2 mt-2">
               <a href="/pets/edit/<%= pet.id %>" class="btn btn-warning">Edit Pet</a>
               <a href="/pets/delete/<%= pet.id %>"
