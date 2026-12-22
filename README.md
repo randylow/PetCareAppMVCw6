@@ -38,6 +38,16 @@ node app.js
 
 Then open <http://localhost:3000>.
 
+### Stripe Checkout
+
+Copy `.env.example` to `.env` and set `STRIPE_SECRET_KEY` to a Stripe test-mode
+secret key from your Stripe dashboard. Keep `.env` private; it is ignored by
+Git. `APP_BASE_URL` should be the URL where this app is reachable (the default
+is `http://localhost:3000`). Bookings are charged in SGD using Stripe Checkout.
+
+After starting the app and signing in, use **Pay with Stripe** on a pending
+booking. Use Stripe's test card details while running in test mode.
+
 ### Existing databases
 
 If you already created the database before pet pictures and favourite treats

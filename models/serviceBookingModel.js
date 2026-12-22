@@ -25,10 +25,17 @@ function getBookingsByOwner(ownerId, callback) {
 
 function getBookingForPayment(bookingId, ownerId, callback) {
   const sql = `
-    SELECT sb.id, sb.booked_price, sb.booking_status, s.name AS service_name
+    SELECT
+      sb.id,
+      sb.booked_price,
+      sb.booking_status,
+      s.name AS service_name,
+      pay.payment_status,
+      pay.payment_reference
     FROM service_bookings AS sb
     JOIN pets AS p ON p.id = sb.pet_id
     JOIN services AS s ON s.id = sb.service_id
+    LEFT JOIN payments AS pay ON pay.booking_id = sb.id
     WHERE sb.id = ? AND p.owner_id = ?
   `;
 

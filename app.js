@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 // Pet Care Journal System
 const express = require('express');
 const session = require('express-session');
