@@ -20,6 +20,11 @@ function getUserById(userId, callback) {
   connection.query(sql, [userId], callback);
 }
 
+function countManagers(callback) {
+  const sql = "SELECT COUNT(*) AS count FROM users WHERE role = 'manager'";
+  connection.query(sql, callback);
+}
+
 function deleteUser(userId, callback) {
   const sql = 'DELETE FROM users WHERE id = ?';
   connection.query(sql, [userId], callback);
@@ -30,5 +35,6 @@ module.exports = {
   findByCredentials,
   getAllUsers,
   getUserById,
+  countManagers,
   deleteUser
 };

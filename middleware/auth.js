@@ -5,8 +5,13 @@ function isLoggedIn(req, res, next) {
 }
 
 function isAdmin(req, res, next) {
-  if (req.session.user && req.session.user.role === 'admin') return next();
+  if (req.session.user && ['admin', 'manager'].includes(req.session.user.role)) return next();
   res.send('Access Denied!');
 }
 
-module.exports = { isLoggedIn, isAdmin };
+function isManager(req, res, next) {
+  if (req.session.user && req.session.user.role === 'manager') return next();
+  res.send('Access Denied!');
+}
+
+module.exports = { isLoggedIn, isAdmin, isManager };

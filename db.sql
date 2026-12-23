@@ -18,7 +18,7 @@ CREATE TABLE users (
   username VARCHAR(50) NOT NULL UNIQUE,
   password CHAR(64) NOT NULL,          -- SHA-256 hash (64 characters)
   name VARCHAR(100) NOT NULL,
-  role ENUM('admin','user') NOT NULL DEFAULT 'user',
+  role ENUM('admin','manager','user') NOT NULL DEFAULT 'user',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -118,7 +118,7 @@ INSERT INTO services (name, price, is_active) VALUES
 -- ben / user123
 -- clara / user123
 INSERT INTO users (id, username, password, name, role) VALUES
-(1, 'admin1', SHA2('admin123', 256), 'Hannah Admin', 'admin'),
+(1, 'admin1', SHA2('admin123', 256), 'Hannah Manager', 'manager'),
 (2, 'amy',    SHA2('user123', 256),  'Amy Tan',      'user'),
 (3, 'ben',    SHA2('user123', 256),  'Ben Lim',      'user'),
 (4, 'clara',  SHA2('user123', 256),  'Clara Ng',     'user');

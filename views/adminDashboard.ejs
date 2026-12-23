@@ -16,8 +16,8 @@
         Welcome, <%= session.user.name %>!
       </div>
       <div class="card-body">
-        <p class="card-text">As an administrator, you can manage users and view their pet information.</p>
-        <a href="/admin/users" class="btn btn-primary">View All Users</a>
+        <p class="card-text">As a manager or administrator, you can manage users and view their pet information.</p>
+        <a href="<%= session.user.role === 'manager' ? '/manager/users' : '/admin/users' %>" class="btn btn-primary">View All Users</a>
       </div>
     </div>
   </div>

@@ -9,18 +9,45 @@ function signupForm(req, res) {
 // Handle Sign Up Submission
 function signup(req, res) {
   const { username, password, name, role } = req.body;
+  const selectedRole = role === 'manager' ? 'manager' : 'user';
 
-  const hashedPassword = sha256Hash(password);
-  userModel.createUser(username, hashedPassword, name, role, (err, result) => {
-    if (err) {
-      console.error('Error creating user:', err);
-      req.flash('error', 'Sign up failed. Please try again.');
-      return res.redirect('/signup');
-    }
+  if (role && role !== 'manager' && role !== 'user') {
+    req.flash('error', 'Invalid account role.');
+    return res.redirect('/signup');
+  }
 
-    req.flash('success', 'Account created successfully. You can add a pet after logging in.');
-    res.redirect('/login');
-  });
+  if (selectedRole === 'manager') {
+    return userModel.countManagers((countErr, countResults) => {
+      if (countErr) {
+        console.error('Error checking manager count:', countErr);
+        req.flash('error', 'Sign up failed. Please try again.');
+        return res.redirect('/signup');
+      }
+
+      if (countResults[0].count > 0) {
+        req.flash('error', 'A manager account already exists.');
+        return res.redirect('/signup');
+      }
+
+      createUser();
+    });
+  }
+
+  createUser();
+
+  function createUser() {
+    const hashedPassword = sha256Hash(password);
+    userModel.createUser(username, hashedPassword, name, selectedRole, (err, result) => {
+      if (err) {
+        console.error('Error creating user:', err);
+        req.flash('error', 'Sign up failed. Please try again.');
+        return res.redirect('/signup');
+      }
+
+      req.flash('success', 'Account created successfully. You can add a pet after logging in.');
+      res.redirect('/login');
+    });
+  }
 }
 
 // Login Page
@@ -46,7 +73,9 @@ function login(req, res) {
 
     if (results.length > 0) {
       req.session.user = results[0];
-      if (results[0].role === 'admin') {
+      if (results[0].role === 'manager') {
+        res.redirect('/manager/dashboard');
+      } else if (results[0].role === 'admin') {
         res.redirect('/admin/dashboard');
       } else {
         res.redirect('/journals');

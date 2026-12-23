@@ -51,7 +51,8 @@ function deleteUser(req, res) {
       console.error('Error deleting user:', err);
       return res.send('Error deleting user');
     }
-    res.redirect('/admin/users');
+    const managementPath = req.session.user.role === 'manager' ? '/manager/users' : '/admin/users';
+    res.redirect(managementPath);
   });
 }
 

@@ -28,8 +28,9 @@
             <td><%= users[i].username %></td>
             <td><%= users[i].role %></td>
             <td>
-                <a href="/admin/users/<%= users[i].id %>" class="btn btn-sm btn-dark">View</a>
-                <a href="/admin/users/delete/<%= users[i].id %>" class="btn btn-sm btn-danger"
+                <% const managementPath = session.user.role === 'manager' ? '/manager/users' : '/admin/users'; %>
+                <a href="<%= managementPath %>/<%= users[i].id %>" class="btn btn-sm btn-dark">View</a>
+                <a href="<%= managementPath %>/delete/<%= users[i].id %>" class="btn btn-sm btn-danger"
      onclick="return confirm('Are you sure you want to delete this user and all their pets and journals?');">Delete</a>
             </td>
           </tr>

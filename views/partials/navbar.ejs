@@ -8,9 +8,9 @@
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav ms-auto">
         <% if (session && session.user) { %>
-          <% if (session.user.role === 'admin') { %>
+          <% if (session.user.role === 'admin' || session.user.role === 'manager') { %>
             <li class="nav-item">
-              <a class="nav-link" href="/admin/users">View Users</a>
+              <a class="nav-link" href="<%= session.user.role === 'manager' ? '/manager/users' : '/admin/users' %>">View Users</a>
             </li>
           <% } %>
           

@@ -61,7 +61,7 @@ ALTER TABLE pets ADD COLUMN favorite_treat VARCHAR(120) NULL;
 
 | Username | Password   | Role  |
 |----------|------------|-------|
-| admin1   | admin123   | admin |
+| admin1   | admin123   | manager |
 | amy      | user123    | user  |
 | ben      | user123    | user  |
 | clara    | user123    | user  |
