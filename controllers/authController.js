@@ -8,46 +8,19 @@ function signupForm(req, res) {
 
 // Handle Sign Up Submission
 function signup(req, res) {
-  const { username, password, name, role } = req.body;
-  const selectedRole = role === 'manager' ? 'manager' : 'user';
+  const { username, password, name } = req.body;
+  const hashedPassword = sha256Hash(password);
 
-  if (role && role !== 'manager' && role !== 'user') {
-    req.flash('error', 'Invalid account role.');
-    return res.redirect('/signup');
-  }
+  userModel.createUser(username, hashedPassword, name, 'user', (err, result) => {
+    if (err) {
+      console.error('Error creating user:', err);
+      req.flash('error', 'Sign up failed. Please try again.');
+      return res.redirect('/signup');
+    }
 
-  if (selectedRole === 'manager') {
-    return userModel.countManagers((countErr, countResults) => {
-      if (countErr) {
-        console.error('Error checking manager count:', countErr);
-        req.flash('error', 'Sign up failed. Please try again.');
-        return res.redirect('/signup');
-      }
-
-      if (countResults[0].count > 0) {
-        req.flash('error', 'A manager account already exists.');
-        return res.redirect('/signup');
-      }
-
-      createUser();
-    });
-  }
-
-  createUser();
-
-  function createUser() {
-    const hashedPassword = sha256Hash(password);
-    userModel.createUser(username, hashedPassword, name, selectedRole, (err, result) => {
-      if (err) {
-        console.error('Error creating user:', err);
-        req.flash('error', 'Sign up failed. Please try again.');
-        return res.redirect('/signup');
-      }
-
-      req.flash('success', 'Account created successfully. You can add a pet after logging in.');
-      res.redirect('/login');
-    });
-  }
+    req.flash('success', 'Account created successfully. You can add a pet after logging in.');
+    res.redirect('/login');
+  });
 }
 
 // Login Page

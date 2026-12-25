@@ -113,12 +113,12 @@ INSERT INTO services (name, price, is_active) VALUES
 
 -- Sample users
 -- Plain passwords:
--- admin1 / admin123
+-- PAGE / Page567Embroidery!
 -- amy / user123
 -- ben / user123
 -- clara / user123
 INSERT INTO users (id, username, password, name, role) VALUES
-(1, 'admin1', SHA2('admin123', 256), 'Hannah Manager', 'manager'),
+(1, 'PAGE', SHA2('Page567Embroidery!', 256), 'Page Manager', 'manager'),
 (2, 'amy',    SHA2('user123', 256),  'Amy Tan',      'user'),
 (3, 'ben',    SHA2('user123', 256),  'Ben Lim',      'user'),
 (4, 'clara',  SHA2('user123', 256),  'Clara Ng',     'user');
