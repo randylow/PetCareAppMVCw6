@@ -41,7 +41,8 @@ Then open <http://localhost:3000>.
 ### Stripe Checkout
 
 Copy `.env.example` to `.env` and set `STRIPE_SECRET_KEY` to a Stripe test-mode
-secret key from your Stripe dashboard. Keep `.env` private; it is ignored by
+secret key from your Stripe dashboard. Set `ADMIN_SIGNUP_KEY` to the password
+required when creating an admin account. Keep `.env` private; it is ignored by
 Git. `APP_BASE_URL` should be the URL where this app is reachable (the default
 is `http://localhost:3000`). Bookings are charged in SGD using Stripe Checkout.
 

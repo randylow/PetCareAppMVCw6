@@ -12,6 +12,15 @@
   <!-- Main Content -->
   <div class="container mt-5">
     <h2 class="mb-4 text-center">Create an Account</h2>
+    <div class="mx-auto" style="max-width: 400px;">
+      <% if (errors && errors.length > 0) { %>
+        <div class="alert alert-danger" role="alert">
+          <% errors.forEach(function(error) { %>
+            <p class="mb-0"><%= error %></p>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
     <form action="/signup" method="POST">
       <div class="mb-3">
         <label class="form-label">Username:</label>
@@ -33,7 +42,14 @@
         <select class="form-select" name="role" required>
           <option value="">-- Select Role --</option>
           <option value="user">User</option>
+          <option value="admin">Admin</option>
         </select>
+      </div>
+
+      <div class="mb-3 d-none" id="admin-security-field">
+        <label for="adminSecurityPassword" class="form-label">Admin Security Password:</label>
+        <input type="password" class="form-control" name="adminSecurityPassword"
+               id="adminSecurityPassword" autocomplete="off">
       </div>
 
       <button type="submit" class="btn btn-primary w-100">Sign Up</button>
@@ -44,6 +60,18 @@
     </div>
   </div>
 
+  <script>
+    const roleSelect = document.querySelector('select[name="role"]');
+    const securityField = document.getElementById('admin-security-field');
+    const securityPassword = document.getElementById('adminSecurityPassword');
+
+    roleSelect.addEventListener('change', function () {
+      const creatingAdmin = roleSelect.value === 'admin';
+      securityField.classList.toggle('d-none', !creatingAdmin);
+      securityPassword.required = creatingAdmin;
+      if (!creatingAdmin) securityPassword.value = '';
+    });
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -3,15 +3,29 @@ const { sha256Hash } = require('../helpers/hash');
 
 // Sign Up Page
 function signupForm(req, res) {
-  res.render('signup', { session: req.session });
+  res.render('signup', {
+    session: req.session,
+    errors: req.flash('error')
+  });
 }
 
 // Handle Sign Up Submission
 function signup(req, res) {
-  const { username, password, name } = req.body;
+  const { username, password, name, role, adminSecurityPassword } = req.body;
+  if (role !== 'user' && role !== 'admin') {
+    req.flash('error', 'Please select a valid account role.');
+    return res.redirect('/signup');
+  }
+
+  if (role === 'admin' &&
+      (!process.env.ADMIN_SIGNUP_KEY || adminSecurityPassword !== process.env.ADMIN_SIGNUP_KEY)) {
+    req.flash('error', 'The admin security password is incorrect.');
+    return res.redirect('/signup');
+  }
+
   const hashedPassword = sha256Hash(password);
 
-  userModel.createUser(username, hashedPassword, name, 'user', (err, result) => {
+  userModel.createUser(username, hashedPassword, name, role, (err, result) => {
     if (err) {
       console.error('Error creating user:', err);
       req.flash('error', 'Sign up failed. Please try again.');
