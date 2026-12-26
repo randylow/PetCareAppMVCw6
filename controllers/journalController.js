@@ -100,19 +100,30 @@ function updateJournal(req, res) {
 // Delete Journal
 function deleteJournal(req, res) {
   const journalId = req.params.id;
+  const actor = req.session.user;
 
-  // First, find the pet_id for this journal
-  journalModel.getPetIdForJournal(journalId, (err, result) => {
-    if (err || result.length === 0) return res.send('Journal not found.');
+  journalModel.getJournalOwnership(journalId, (err, result) => {
+    if (err) return res.status(500).send('Error checking journal ownership.');
+    if (!result || result.length === 0) return res.status(404).send('Journal not found.');
 
-    const petId = result[0].pet_id;
+    const entry = result[0];
+    const isPersonalEntry = Number(entry.owner_id) === Number(actor.id);
+    const isGuestEntry = entry.owner_role === 'user';
+    const isAdmin = actor.role === 'admin';
+    const canDelete = isPersonalEntry || (isAdmin && isGuestEntry);
 
-    // Now delete the journal
+    if (!canDelete) return res.status(403).send('Access denied.');
+
     journalModel.deleteJournal(journalId, (err2) => {
-      if (err2) return res.send('Error deleting journal.');
+      if (err2) return res.status(500).send('Error deleting journal.');
 
-      // Redirect to journals page for the correct pet
-      res.redirect(`/journals?petId=${petId}`);
+      const redirectTo = req.query.redirect;
+      if (typeof redirectTo === 'string'
+          && /^\/(?:admin|manager)\/users\/\d+$/.test(redirectTo)) {
+        return res.redirect(redirectTo);
+      }
+
+      return res.redirect(`/journals?petId=${entry.pet_id}`);
     });
   });
 }

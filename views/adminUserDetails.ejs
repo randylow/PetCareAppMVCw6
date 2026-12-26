@@ -47,6 +47,7 @@
                         <th>Date</th>
                         <th>Activity</th>
                         <th>Notes</th>
+                        <th>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -56,6 +57,14 @@
                           <td><%= petJournals[i].entry_date.toISOString().split('T')[0] %></td>
                           <td><%= petJournals[i].activity %></td>
                           <td><%= petJournals[i].notes %></td>
+                          <% if (session.user.role === 'admin'
+                                && (Number(session.user.id) === Number(user.id) || user.role === 'user')) { %>
+                            <td>
+                              <a href="/journals/delete/<%= petJournals[i].id %>?redirect=/admin/users/<%= user.id %>"
+                                 class="btn btn-sm btn-danger"
+                                 onclick="return confirm('Are you sure you want to delete this entry?');">Delete</a>
+                            </td>
+                          <% } %>
                         </tr>
                       <% } %>
                     </tbody>

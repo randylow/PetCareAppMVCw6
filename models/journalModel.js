@@ -40,6 +40,17 @@ function getPetIdForJournal(journalId, callback) {
   connection.query(sql, [journalId], callback);
 }
 
+function getJournalOwnership(journalId, callback) {
+  const sql = `
+    SELECT journal.id, journal.pet_id, pets.owner_id, users.role AS owner_role
+    FROM journal
+    JOIN pets ON journal.pet_id = pets.id
+    JOIN users ON pets.owner_id = users.id
+    WHERE journal.id = ?
+  `;
+  connection.query(sql, [journalId], callback);
+}
+
 function deleteJournal(journalId, callback) {
   const sql = 'DELETE FROM journal WHERE id = ?';
   connection.query(sql, [journalId], callback);
@@ -69,6 +80,7 @@ module.exports = {
   createJournal,
   updateJournal,
   getPetIdForJournal,
+  getJournalOwnership,
   deleteJournal,
   searchJournals
 };
