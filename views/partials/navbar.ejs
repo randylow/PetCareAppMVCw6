@@ -12,6 +12,9 @@
             <li class="nav-item">
               <a class="nav-link" href="<%= session.user.role === 'manager' ? '/manager/users' : '/admin/users' %>">View Users</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="<%= session.user.role === 'manager' ? '/manager/bookings' : '/admin/bookings' %>">View Bookings</a>
+            </li>
           <% } %>
           
           <li class="nav-item">

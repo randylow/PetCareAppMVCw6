@@ -1,6 +1,7 @@
 const userModel = require('../models/userModel');
 const petModel = require('../models/petModel');
 const journalModel = require('../models/journalModel');
+const serviceBookingModel = require('../models/serviceBookingModel');
 
 function dashboard(req, res) {
   res.render('adminDashboard', { session: req.session });
@@ -31,14 +32,54 @@ function viewUserDetails(req, res) {
       journalModel.getJournalsByOwner(userId, (err3, journalResults) => {
         if (err3) return res.send('Error retrieving journal entries');
 
-        res.render('adminUserDetails', {
-          user: userResults[0],
-          pets: petResults,
-          journals: journalResults,
-          session: req.session
+        serviceBookingModel.getBookingsByOwner(userId, (err4, bookingResults) => {
+          if (err4) return res.send('Error retrieving bookings');
+
+          res.render('adminUserDetails', {
+            user: userResults[0],
+            pets: petResults,
+            journals: journalResults,
+            bookings: bookingResults,
+            session: req.session
+          });
         });
       });
     });
+  });
+}
+
+function listBookings(req, res) {
+  serviceBookingModel.getAllBookings((error, bookings) => {
+    if (error) {
+      console.error('Error loading all bookings:', error);
+      return res.status(500).send('Unable to load bookings.');
+    }
+
+    res.render('adminBookings', {
+      bookings,
+      session: req.session
+    });
+  });
+}
+
+function updateBookingStatus(req, res) {
+  const bookingId = Number(req.params.id);
+  const bookingStatus = String(req.body.bookingStatus || '').toLowerCase();
+  const allowedStatuses = ['pending', 'rejected', 'done'];
+
+  if (!Number.isInteger(bookingId) || bookingId < 1 || !allowedStatuses.includes(bookingStatus)) {
+    return res.status(400).send('Invalid booking status.');
+  }
+
+  serviceBookingModel.updateBookingStatus(bookingId, bookingStatus, (error, result) => {
+    if (error) {
+      console.error('Error updating booking status:', error);
+      return res.status(500).send('Unable to update booking status.');
+    }
+    if (!result.affectedRows) return res.status(404).send('Booking not found.');
+
+    const managementPath = req.session.user.role === 'manager' ? '/manager/bookings' : '/admin/bookings';
+    return res.redirect(managementPath);
   });
 }
 
@@ -56,4 +97,4 @@ function deleteUser(req, res) {
   });
 }
 
-module.exports = { dashboard, listUsers, viewUserDetails, deleteUser };
+module.exports = { dashboard, listUsers, viewUserDetails, listBookings, updateBookingStatus, deleteUser };
