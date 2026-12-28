@@ -10,10 +10,16 @@ function isAdmin(req, res, next) {
   return res.status(403).send('Access Denied!');
 }
 
+function isAdministrator(req, res, next) {
+  const role = String(req.session.user?.role || '').toLowerCase();
+  if (role === 'admin') return next();
+  return res.status(403).send('Access Denied!');
+}
+
 function isManager(req, res, next) {
   const role = String(req.session.user?.role || '').toLowerCase();
   if (role === 'manager') return next();
   return res.status(403).send('Access Denied!');
 }
 
-module.exports = { isLoggedIn, isAdmin, isManager };
+module.exports = { isLoggedIn, isAdmin, isAdministrator, isManager };

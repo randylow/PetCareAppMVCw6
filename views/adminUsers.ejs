@@ -17,6 +17,7 @@
           <th>Name</th>
           <th>Username</th>
           <th>Role</th>
+          <th>Account Status</th>
           <th>Actions</th>
         </tr>
       </thead>
@@ -28,10 +29,25 @@
             <td><%= users[i].username %></td>
             <td><%= users[i].role %></td>
             <td>
+              <% if (users[i].is_frozen) { %>
+                <span class="badge text-bg-danger">Frozen</span>
+              <% } else { %>
+                <span class="badge text-bg-success">Active</span>
+              <% } %>
+            </td>
+            <td>
                 <% const managementPath = session.user.role === 'manager' ? '/manager/users' : '/admin/users'; %>
                 <a href="<%= managementPath %>/<%= users[i].id %>" class="btn btn-sm btn-dark">View</a>
                 <a href="<%= managementPath %>/delete/<%= users[i].id %>" class="btn btn-sm btn-danger"
      onclick="return confirm('Are you sure you want to delete this user and all their pets and journals?');">Delete</a>
+                <% if (session.user.role === 'admin' && users[i].role === 'user') { %>
+                  <form action="/admin/users/<%= users[i].id %>/freeze" method="POST" class="d-inline">
+                    <input type="hidden" name="isFrozen" value="<%= users[i].is_frozen ? '0' : '1' %>">
+                    <button type="submit" class="btn btn-sm <%= users[i].is_frozen ? 'btn-success' : 'btn-warning' %>">
+                      <%= users[i].is_frozen ? 'Unfreeze' : 'Freeze' %>
+                    </button>
+                  </form>
+                <% } %>
             </td>
           </tr>
         <% }; %>

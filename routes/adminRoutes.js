@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const { isAdmin, isManager } = require('../middleware/auth');
+const { isAdmin, isAdministrator, isManager } = require('../middleware/auth');
 const adminController = require('../controllers/adminController');
 
 router.get('/admin/dashboard', isAdmin, adminController.dashboard);
 router.get('/admin/users', isAdmin, adminController.listUsers);
 router.get('/admin/users/:id', isAdmin, adminController.viewUserDetails);
 router.get('/admin/users/delete/:id', isAdmin, adminController.deleteUser);
+router.post('/admin/users/:id/freeze', isAdministrator, adminController.setUserFrozen);
 router.get('/admin/bookings', isAdmin, adminController.listBookings);
 router.post('/admin/bookings/:id/status', isAdmin, adminController.updateBookingStatus);
 router.get('/manager/dashboard', isManager, adminController.dashboard);

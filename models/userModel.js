@@ -11,13 +11,18 @@ function findByCredentials(username, hashedPassword, callback) {
 }
 
 function getAllUsers(callback) {
-  const sql = 'SELECT id, name, username, role FROM users';
+  const sql = 'SELECT id, name, username, role, is_frozen FROM users';
   connection.query(sql, callback);
 }
 
 function getUserById(userId, callback) {
-  const sql = 'SELECT id, name, username, role FROM users WHERE id = ?';
+  const sql = 'SELECT id, name, username, role, is_frozen FROM users WHERE id = ?';
   connection.query(sql, [userId], callback);
+}
+
+function setUserFrozen(userId, isFrozen, callback) {
+  const sql = "UPDATE users SET is_frozen = ? WHERE id = ? AND role = 'user'";
+  connection.query(sql, [isFrozen, userId], callback);
 }
 
 function deleteUser(userId, callback) {
@@ -30,5 +35,6 @@ module.exports = {
   findByCredentials,
   getAllUsers,
   getUserById,
+  setUserFrozen,
   deleteUser
 };

@@ -97,4 +97,41 @@ function deleteUser(req, res) {
   });
 }
 
-module.exports = { dashboard, listUsers, viewUserDetails, listBookings, updateBookingStatus, deleteUser };
+function setUserFrozen(req, res) {
+  const userId = Number(req.params.id);
+  const frozenValue = String(req.body.isFrozen);
+
+  if (!Number.isInteger(userId) || userId < 1 || !['0', '1'].includes(frozenValue)) {
+    return res.status(400).send('Invalid account freeze request.');
+  }
+
+  userModel.getUserById(userId, (lookupError, users) => {
+    if (lookupError) {
+      console.error('Error checking account before freeze update:', lookupError);
+      return res.status(500).send('Unable to update account status.');
+    }
+
+    if (!users.length || users[0].role !== 'user') {
+      return res.status(404).send('User account not found.');
+    }
+
+    userModel.setUserFrozen(userId, Number(frozenValue), (updateError) => {
+      if (updateError) {
+        console.error('Error updating user account freeze status:', updateError);
+        return res.status(500).send('Unable to update account status.');
+      }
+
+      return res.redirect('/admin/users');
+    });
+  });
+}
+
+module.exports = {
+  dashboard,
+  listUsers,
+  viewUserDetails,
+  listBookings,
+  updateBookingStatus,
+  deleteUser,
+  setUserFrozen
+};

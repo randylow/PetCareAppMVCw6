@@ -19,6 +19,7 @@ CREATE TABLE users (
   password CHAR(64) NOT NULL,          -- SHA-256 hash (64 characters)
   name VARCHAR(100) NOT NULL,
   role ENUM('admin','manager','user') NOT NULL DEFAULT 'user',
+  is_frozen TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

@@ -59,6 +59,11 @@ function login(req, res) {
     }
 
     if (results.length > 0) {
+      if (results[0].is_frozen) {
+        req.flash('error', 'This account has been frozen. Please contact an administrator.');
+        return res.redirect('/login');
+      }
+
       req.session.user = results[0];
       if (results[0].role === 'manager') {
         res.redirect('/manager/dashboard');

@@ -58,6 +58,15 @@ were added, run this once in MySQL:
 ALTER TABLE pets ADD COLUMN favorite_treat VARCHAR(120) NULL;
 ```
 
+To enable administrator account freezing on an existing database, run:
+
+```sql
+ALTER TABLE users ADD COLUMN is_frozen TINYINT(1) NOT NULL DEFAULT 0;
+```
+
+Only administrators can freeze or unfreeze accounts with the `user` role.
+Frozen accounts cannot log in.
+
 ### Sample logins (from `db.sql`)
 
 | Username | Password   | Role  |
