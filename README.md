@@ -25,7 +25,7 @@ later you know it was your change.
 # 1. Install dependencies
 npm install
 
-# 2. Create the database and sample data
+# 2. Create the database, shop tables, and sample data
 #    Run the contents of db.sql in MySQL (e.g. MySQL Workbench, or the CLI):
 #    mysql -u root -p < db.sql
 
@@ -66,6 +66,13 @@ ALTER TABLE users ADD COLUMN is_frozen TINYINT(1) NOT NULL DEFAULT 0;
 
 Only administrators can freeze or unfreeze accounts with the `user` role.
 Frozen accounts cannot log in.
+
+The shop tables are created by `db.sql` on a fresh setup. For an existing
+database, run `shop-migration.sql` once. Add categories to `shop_categories`
+and products to `shop_products` using each category's `id` as the product's
+`category_id`. Products can include a filename in `image`; images should be
+placed in `public/images`. Set `is_active` to `0` to hide a category or product
+without deleting it. Product prices are charged in SGD through Stripe Checkout.
 
 ### Sample logins (from `db.sql`)
 

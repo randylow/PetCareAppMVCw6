@@ -29,6 +29,7 @@ app.use(require('./routes/petRoutes'));
 app.use(require('./routes/journalRoutes'));
 app.use(require('./routes/serviceRoutes'));
 app.use(require('./routes/paymentRoutes'));
+app.use(require('./routes/shopRoutes'));
 
 // =========================
 // Start Server
