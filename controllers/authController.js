@@ -60,7 +60,7 @@ function login(req, res) {
 
     if (results.length > 0) {
       if (results[0].is_frozen) {
-        req.flash('error', 'This account has been frozen. Please contact an administrator.');
+        req.flash('error', 'Your account is frozen. Please contact pageembroidery123@gmail.com for assistance.');
         return res.redirect('/login');
       }
 
