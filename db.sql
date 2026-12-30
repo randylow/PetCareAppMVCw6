@@ -83,6 +83,12 @@ CREATE TABLE shop_order_items (
     ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+INSERT INTO shop_categories (name, description, is_active) VALUES
+('Pet Treats', 'Tasty snacks and rewards for pets.', 1),
+('Pet Medicine', 'Health and wellness products for pets.', 1),
+('Pet Toys', 'Toys for play, exercise, and enrichment.', 1),
+('Pet Utensils', 'Bowls, feeders, grooming tools, and everyday pet essentials.', 1);
+
 CREATE TABLE pets (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   owner_id INT UNSIGNED NOT NULL,

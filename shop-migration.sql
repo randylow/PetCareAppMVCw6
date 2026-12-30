@@ -53,3 +53,9 @@ CREATE TABLE IF NOT EXISTS shop_order_items (
     ON DELETE SET NULL
     ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+
+INSERT IGNORE INTO shop_categories (name, description, is_active) VALUES
+('Pet Treats', 'Tasty snacks and rewards for pets.', 1),
+('Pet Medicine', 'Health and wellness products for pets.', 1),
+('Pet Toys', 'Toys for play, exercise, and enrichment.', 1),
+('Pet Utensils', 'Bowls, feeders, grooming tools, and everyday pet essentials.', 1);
