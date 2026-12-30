@@ -57,6 +57,132 @@ function getProductsByIds(productIds, callback) {
   connection.query(sql, productIds, callback);
 }
 
+function getCartItems(userId, callback) {
+  const sql = `
+    SELECT product_id AS productId, quantity
+    FROM shop_cart_items
+    WHERE user_id = ?
+    ORDER BY product_id
+  `;
+  connection.query(sql, [userId], (error, items) => {
+    if (error) return callback(error);
+    return callback(null, items.map(item => ({
+      productId: Number(item.productId),
+      quantity: Number(item.quantity)
+    })));
+  });
+}
+
+function persistCartItems(userId, cartItems, merge, callback) {
+  connection.getConnection((connectionError, dbConnection) => {
+    if (connectionError) return callback(connectionError);
+
+    dbConnection.beginTransaction(transactionError => {
+      if (transactionError) {
+        dbConnection.release();
+        return callback(transactionError);
+      }
+
+      const rollback = error => {
+        dbConnection.rollback(() => {
+          dbConnection.release();
+          callback(error);
+        });
+      };
+
+      dbConnection.query(
+        'SELECT id FROM users WHERE id = ? FOR UPDATE',
+        [userId],
+        (userError, users) => {
+          if (userError) return rollback(userError);
+          if (!users.length) return rollback(new Error('Shop cart owner was not found.'));
+
+          const saveItems = items => {
+            dbConnection.query(
+              'DELETE FROM shop_cart_items WHERE user_id = ?',
+              [userId],
+              deleteError => {
+                if (deleteError) return rollback(deleteError);
+                if (!items.length) {
+                  return dbConnection.commit(commitError => {
+                    if (commitError) return rollback(commitError);
+                    dbConnection.release();
+                    return callback(null);
+                  });
+                }
+
+                const values = items.map(item => [userId, item.productId, item.quantity]);
+                dbConnection.query(
+                  'INSERT INTO shop_cart_items (user_id, product_id, quantity) VALUES ?',
+                  [values],
+                  insertError => {
+                    if (insertError) return rollback(insertError);
+                    dbConnection.commit(commitError => {
+                      if (commitError) return rollback(commitError);
+                      dbConnection.release();
+                      return callback(null);
+                    });
+                  }
+                );
+              }
+            );
+          };
+
+          if (!merge) return saveItems(cartItems);
+
+          dbConnection.query(
+            'SELECT product_id AS productId, quantity FROM shop_cart_items WHERE user_id = ? FOR UPDATE',
+            [userId],
+            (cartError, savedItems) => {
+              if (cartError) return rollback(cartError);
+
+              const combined = new Map(savedItems.map(item => [
+                Number(item.productId),
+                Number(item.quantity)
+              ]));
+              for (const item of cartItems) {
+                const quantity = (combined.get(item.productId) || 0) + item.quantity;
+                if (!Number.isSafeInteger(quantity) || quantity > 2147483647) {
+                  return rollback(new Error('Combined shop cart quantity is too large.'));
+                }
+                combined.set(item.productId, quantity);
+              }
+
+              return saveItems(Array.from(combined, ([productId, quantity]) => ({
+                productId,
+                quantity
+              })));
+            }
+          );
+        }
+      );
+    });
+  });
+}
+
+function mergeCartItems(userId, cartItems, callback) {
+  const validItems = cartItems.filter(item =>
+    Number.isInteger(item.productId)
+    && item.productId > 0
+    && Number.isInteger(item.quantity)
+    && item.quantity > 0
+    && item.quantity <= 2147483647
+  );
+  if (!validItems.length) return callback(null);
+  return persistCartItems(userId, validItems, true, callback);
+}
+
+function replaceCartItems(userId, cartItems, callback) {
+  const validItems = cartItems.filter(item =>
+    Number.isInteger(item.productId)
+    && item.productId > 0
+    && Number.isInteger(item.quantity)
+    && item.quantity > 0
+    && item.quantity <= 2147483647
+  );
+  return persistCartItems(userId, validItems, false, callback);
+}
+
 function createPendingOrder(userId, cartItems, callback) {
   if (!cartItems.length) return callback(null, null);
 
@@ -248,6 +374,9 @@ module.exports = {
   getActiveProducts,
   getActiveProductById,
   getProductsByIds,
+  getCartItems,
+  mergeCartItems,
+  replaceCartItems,
   createPendingOrder,
   setCheckoutSession,
   getOrderForPayment,
