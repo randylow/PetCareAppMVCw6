@@ -72,7 +72,9 @@ database, run `shop-migration.sql` once. Add categories to `shop_categories`
 and products to `shop_products` using each category's `id` as the product's
 `category_id`. Products can include a filename in `image`; images should be
 placed in `public/images`. Set `is_active` to `0` to hide a category or product
-without deleting it. Product prices are charged in SGD through Stripe Checkout.
+without deleting it. Guest carts are kept in the session and merged into the
+account's saved cart at signup or login. Account carts are stored in
+`shop_cart_items`. Product prices are charged in SGD through Stripe Checkout.
 
 ### Sample logins (from `db.sql`)
 

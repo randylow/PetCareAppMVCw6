@@ -16,6 +16,19 @@ function getCart(req) {
   );
 }
 
+function loadCart(req, callback) {
+  if (!req.session.user) return callback(null, getCart(req));
+  shopModel.getCartItems(req.session.user.id, callback);
+}
+
+function saveCart(req, cart, callback) {
+  if (!req.session.user) {
+    req.session.shopCart = cart;
+    return callback(null);
+  }
+  shopModel.replaceCartItems(req.session.user.id, cart, callback);
+}
+
 function renderCart(req, res, cart, unavailableIds) {
   if (!cart.length) {
     return res.render('shopCart', {
@@ -116,27 +129,44 @@ function addToCart(req, res) {
       return res.redirect('/shop');
     }
 
-    const cart = getCart(req);
-    const existingItem = cart.find(item => item.productId === productId);
-    if (existingItem) {
-      const updatedQuantity = existingItem.quantity + quantity;
-      if (!Number.isSafeInteger(updatedQuantity) || updatedQuantity > 2147483647) {
-        req.flash('error', 'That quantity is too large.');
-        return res.redirect('/shop');
+    loadCart(req, (cartError, cart) => {
+      if (cartError) {
+        console.error('Error loading saved shop cart:', cartError);
+        return res.status(500).send('Unable to add item to cart.');
       }
-      existingItem.quantity = updatedQuantity;
-    } else {
-      cart.push({ productId, quantity });
-    }
 
-    req.session.shopCart = cart;
-    req.flash('success', `${product.name} added to your cart.`);
-    return res.redirect('/shop');
+      const existingItem = cart.find(item => item.productId === productId);
+      if (existingItem) {
+        const updatedQuantity = existingItem.quantity + quantity;
+        if (!Number.isSafeInteger(updatedQuantity) || updatedQuantity > 2147483647) {
+          req.flash('error', 'That quantity is too large.');
+          return res.redirect('/shop');
+        }
+        existingItem.quantity = updatedQuantity;
+      } else {
+        cart.push({ productId, quantity });
+      }
+
+      saveCart(req, cart, saveError => {
+        if (saveError) {
+          console.error('Error saving shop cart:', saveError);
+          return res.status(500).send('Unable to add item to cart.');
+        }
+        req.flash('success', `${product.name} added to your cart.`);
+        return res.redirect('/shop');
+      });
+    });
   });
 }
 
 function showCart(req, res) {
-  return renderCart(req, res, getCart(req));
+  loadCart(req, (error, cart) => {
+    if (error) {
+      console.error('Error loading shop cart:', error);
+      return res.status(500).send('Unable to load shopping cart.');
+    }
+    return renderCart(req, res, cart);
+  });
 }
 
 function updateCartItem(req, res) {
@@ -150,91 +180,116 @@ function updateCartItem(req, res) {
     return res.redirect('/shop/cart');
   }
 
-  const cart = getCart(req);
-  const itemIndex = cart.findIndex(item => item.productId === productId);
-  if (itemIndex === -1) return res.redirect('/shop/cart');
-
-  if (quantity === 0) {
-    cart.splice(itemIndex, 1);
-    req.session.shopCart = cart;
-    req.flash('success', 'Item removed from your cart.');
-    return res.redirect('/shop/cart');
-  }
-
-  shopModel.getActiveProductById(productId, (error, product) => {
-    if (error) {
-      console.error('Error checking shop item before cart update:', error);
+  loadCart(req, (cartError, cart) => {
+    if (cartError) {
+      console.error('Error loading shop cart before update:', cartError);
       return res.status(500).send('Unable to update shopping cart.');
     }
-    if (!product) {
-      req.flash('error', 'That item is no longer available. Remove it from your cart to continue.');
-      return res.redirect('/shop/cart');
+
+    const itemIndex = cart.findIndex(item => item.productId === productId);
+    if (itemIndex === -1) return res.redirect('/shop/cart');
+
+    if (quantity === 0) {
+      cart.splice(itemIndex, 1);
+      return saveCart(req, cart, saveError => {
+        if (saveError) {
+          console.error('Error saving shop cart after removal:', saveError);
+          return res.status(500).send('Unable to update shopping cart.');
+        }
+        req.flash('success', 'Item removed from your cart.');
+        return res.redirect('/shop/cart');
+      });
     }
 
-    cart[itemIndex].quantity = quantity;
-    req.session.shopCart = cart;
-    req.flash('success', 'Shopping cart updated.');
-    return res.redirect('/shop/cart');
+    shopModel.getActiveProductById(productId, (error, product) => {
+      if (error) {
+        console.error('Error checking shop item before cart update:', error);
+        return res.status(500).send('Unable to update shopping cart.');
+      }
+      if (!product) {
+        req.flash('error', 'That item is no longer available. Remove it from your cart to continue.');
+        return res.redirect('/shop/cart');
+      }
+
+      cart[itemIndex].quantity = quantity;
+      saveCart(req, cart, saveError => {
+        if (saveError) {
+          console.error('Error saving updated shop cart:', saveError);
+          return res.status(500).send('Unable to update shopping cart.');
+        }
+        req.flash('success', 'Shopping cart updated.');
+        return res.redirect('/shop/cart');
+      });
+    });
   });
 }
 
 function createCheckout(req, res) {
+  if (!req.session.user) {
+    return res.redirect('/login?returnTo=%2Fshop%2Fcart');
+  }
+
   const stripe = getStripeClient();
   if (!stripe) {
     return res.status(503).send('Payments are unavailable. Configure STRIPE_SECRET_KEY first.');
   }
 
-  const cart = getCart(req);
-  if (!cart.length) {
-    req.flash('error', 'Your cart is empty.');
-    return res.redirect('/shop/cart');
-  }
-
   const userId = req.session.user.id;
-  shopModel.createPendingOrder(userId, cart, (orderError, order) => {
-    if (orderError) {
-      console.error('Error creating shop order:', orderError);
+  loadCart(req, (cartError, cart) => {
+    if (cartError) {
+      console.error('Error loading shop cart for checkout:', cartError);
       return res.status(500).send('Unable to start checkout.');
     }
-    if (!order) {
-      req.flash('error', 'One or more items in your cart are no longer available.');
+    if (!cart.length) {
+      req.flash('error', 'Your cart is empty.');
       return res.redirect('/shop/cart');
     }
 
-    const appBaseUrl = (process.env.APP_BASE_URL || `http://localhost:${process.env.PORT || 3000}`)
-      .replace(/\/+$/, '');
-    stripe.checkout.sessions.create({
-      mode: 'payment',
-      line_items: order.items.map(item => ({
-        price_data: {
-          currency: 'sgd',
-          product_data: { name: item.name },
-          unit_amount: Math.round(item.price * 100)
-        },
-        quantity: item.quantity
-      })),
-      metadata: {
-        orderId: String(order.orderId),
-        ownerId: String(userId)
-      },
-      success_url: `${appBaseUrl}/shop/checkout/success/${order.orderId}?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appBaseUrl}/shop/checkout/cancel`
-    }).then(checkoutSession => {
-      if (!checkoutSession.url) {
-        return res.status(502).send('Stripe did not provide a checkout URL.');
+    shopModel.createPendingOrder(userId, cart, (orderError, order) => {
+      if (orderError) {
+        console.error('Error creating shop order:', orderError);
+        return res.status(500).send('Unable to start checkout.');
+      }
+      if (!order) {
+        req.flash('error', 'One or more items in your cart are no longer available.');
+        return res.redirect('/shop/cart');
       }
 
-      shopModel.setCheckoutSession(order.orderId, userId, checkoutSession.id, error => {
-        if (error) {
-          console.error('Error saving Stripe session for shop order:', error);
-          return res.status(500).send('Checkout started, but the order could not be saved.');
+      const appBaseUrl = (process.env.APP_BASE_URL || `http://localhost:${process.env.PORT || 3000}`)
+        .replace(/\/+$/, '');
+      stripe.checkout.sessions.create({
+        mode: 'payment',
+        line_items: order.items.map(item => ({
+          price_data: {
+            currency: 'sgd',
+            product_data: { name: item.name },
+            unit_amount: Math.round(item.price * 100)
+          },
+          quantity: item.quantity
+        })),
+        metadata: {
+          orderId: String(order.orderId),
+          ownerId: String(userId)
+        },
+        success_url: `${appBaseUrl}/shop/checkout/success/${order.orderId}?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${appBaseUrl}/shop/checkout/cancel`
+      }).then(checkoutSession => {
+        if (!checkoutSession.url) {
+          return res.status(502).send('Stripe did not provide a checkout URL.');
         }
 
-        return res.redirect(303, checkoutSession.url);
+        shopModel.setCheckoutSession(order.orderId, userId, checkoutSession.id, error => {
+          if (error) {
+            console.error('Error saving Stripe session for shop order:', error);
+            return res.status(500).send('Checkout started, but the order could not be saved.');
+          }
+
+          return res.redirect(303, checkoutSession.url);
+        });
+      }).catch(error => {
+        console.error('Stripe shop checkout session creation failed:', error);
+        return res.status(502).send('Unable to start checkout. Please try again.');
       });
-    }).catch(error => {
-      console.error('Stripe shop checkout session creation failed:', error);
-      return res.status(502).send('Unable to start checkout. Please try again.');
     });
   });
 }
@@ -293,11 +348,17 @@ async function checkoutSuccess(req, res) {
       }
       if (!saved) return res.status(409).send('This shop order is no longer awaiting payment.');
 
-      req.session.shopCart = [];
-      return res.render('shopOrderResult', {
-        order,
-        paymentReference: checkoutSession.id,
-        session: req.session
+      shopModel.replaceCartItems(userId, [], clearError => {
+        if (clearError) {
+          console.error('Error clearing saved shop cart after payment:', clearError);
+          return res.status(500).send('Payment was confirmed, but the cart could not be cleared.');
+        }
+        req.session.shopCart = [];
+        return res.render('shopOrderResult', {
+          order,
+          paymentReference: checkoutSession.id,
+          session: req.session
+        });
       });
     });
   });

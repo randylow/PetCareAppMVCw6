@@ -74,12 +74,25 @@
 
       <div class="d-flex justify-content-between">
         <a href="/shop" class="btn btn-outline-secondary">Continue Shopping</a>
-        <form action="/shop/checkout" method="POST">
-          <button type="submit" class="btn btn-success"
-                  <%= unavailableIds.length || !items.length ? 'disabled' : '' %>>
-            Proceed to Secure Checkout
-          </button>
-        </form>
+        <% if (session && session.user) { %>
+          <form action="/shop/checkout" method="POST">
+            <button type="submit" class="btn btn-success"
+                    <%= unavailableIds.length || !items.length ? 'disabled' : '' %>>
+              Proceed to Secure Checkout
+            </button>
+          </form>
+        <% } else { %>
+          <div class="d-flex gap-2">
+            <a href="/login?returnTo=%2Fshop%2Fcart"
+               class="btn btn-success <%= unavailableIds.length || !items.length ? 'disabled' : '' %>">
+              Log in to Checkout
+            </a>
+            <a href="/signup?returnTo=%2Fshop%2Fcart"
+               class="btn btn-outline-success <%= unavailableIds.length || !items.length ? 'disabled' : '' %>">
+              Sign up
+            </a>
+          </div>
+        <% } %>
       </div>
     <% } %>
   </main>

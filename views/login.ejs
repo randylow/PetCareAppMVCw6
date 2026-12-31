@@ -30,6 +30,7 @@
         <% } %>
 
         <form action="/login" method="POST">
+          <input type="hidden" name="returnTo" value="<%= returnTo %>">
           <div class="mb-3">
             <label for="username" class="form-label">Username:</label>
             <input type="text" class="form-control" name="username" id="username" required>
@@ -46,7 +47,7 @@
 
 
     <div class="text-center mt-3">
-      <a href="/signup">Don't have an account? Sign Up</a>
+      <a href="/signup<%= returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '' %>">Don't have an account? Sign Up</a>
     </div>
   </div>
 

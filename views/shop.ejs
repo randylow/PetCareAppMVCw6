@@ -15,9 +15,7 @@
         <h1 class="h2 mb-1">Pet Care Shop</h1>
         <p class="text-muted mb-0">Browse items for your pets.</p>
       </div>
-      <% if (session && session.user) { %>
-        <a href="/shop/cart" class="btn btn-outline-dark">View Cart</a>
-      <% } %>
+      <a href="/shop/cart" class="btn btn-outline-dark">View Cart</a>
     </div>
 
     <% if (messages && messages.length) { %>
@@ -61,16 +59,12 @@
                   <p class="card-text"><%= product.description %></p>
                 <% } %>
                 <p class="fw-semibold mt-auto mb-3">S$<%= Number(product.price).toFixed(2) %></p>
-                <% if (session && session.user) { %>
-                  <form action="/shop/cart/items" method="POST" class="d-flex gap-2">
-                    <input type="hidden" name="productId" value="<%= product.id %>">
-                    <input type="number" name="quantity" value="1" min="1" step="1"
-                           class="form-control" aria-label="Quantity for <%= product.name %>">
-                    <button type="submit" class="btn btn-primary text-nowrap">Add to Cart</button>
-                  </form>
-                <% } else { %>
-                  <a href="/login" class="btn btn-outline-primary">Log in to buy</a>
-                <% } %>
+                <form action="/shop/cart/items" method="POST" class="d-flex gap-2">
+                  <input type="hidden" name="productId" value="<%= product.id %>">
+                  <input type="number" name="quantity" value="1" min="1" step="1"
+                         class="form-control" aria-label="Quantity for <%= product.name %>">
+                  <button type="submit" class="btn btn-primary text-nowrap">Add to Cart</button>
+                </form>
               </div>
             </article>
           </div>
